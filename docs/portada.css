@@ -69,7 +69,7 @@ footer{flex-wrap:wrap}
 footer small{flex-basis:100%;font:400 12px/1.5 Arial,sans-serif;text-wrap:pretty}
 @media(max-width:380px){header strong{font-size:19px}}
 @media(max-width:1050px){footer div{width:100%}}
-.social{display:flex;gap:12px;margin-top:24px}
+.social{display:grid;grid-template-columns:repeat(2,1fr);width:min(390px,49vw);gap:10px;margin-top:24px}
 .social a{
  display:flex;align-items:center;gap:12px;padding:11px 18px;
  background:#052f4c;color:white;border-radius:6px;text-decoration:none;
@@ -78,12 +78,14 @@ footer small{flex-basis:100%;font:400 12px/1.5 Arial,sans-serif;text-wrap:pretty
 .social b{display:block;font:400 19px/1.25 Anton,sans-serif;letter-spacing:.015em}
 .social svg{width:28px;height:28px;fill:#55ec97;flex:none}
 .social a+a svg{fill:#60d9f8}
+.social .x svg{fill:white}
+.social .facebook svg{fill:#86baff}
 .social a:hover{background:#06476b}
 .social a:focus-visible{outline:3px solid #006093;outline-offset:3px}
 @media(max-width:680px){
- .social{display:grid;grid-template-columns:1fr 1fr;width:88vw;gap:8px}
+ .social{width:88vw;gap:8px}
  .social a{padding:10px 6px;font-size:clamp(10px,3vw,13px);gap:7px;justify-content:center}
  .social svg{width:22px;height:22px}
  .social b{font-size:17px}
- main>img{top:calc(50% - 42px)}
+ main>img{top:calc(50% - 76px)}
 }
