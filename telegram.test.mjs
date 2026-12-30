@@ -39,3 +39,22 @@ test('No envía si el bot carece del permiso para publicar',async()=>{
   await assert.rejects(send('simulado',notice(active,true),async()=>({ok:true,json:async()=>({ok:true,result:results[calls++]})})),/permiso para publicar/);
   assert.equal(calls,3);
 });
+
+import {privateAlert} from './telegram.mjs';
+test('Las alertas solo llegan al chat privado del propietario',async()=>{
+  for(const target of [{type:'channel',id:-10},{type:'group',id:-9},{type:'private',id:22},{type:'private',id:11}]){
+    const sent=[];
+    const mock=async(url,options)=>{
+      const {chat_id}=JSON.parse(options.body);
+      const method=url.split('/').pop();
+      if(method==='sendMessage') sent.push(chat_id);
+      const data={getMe:{username:'ContadorCelesteBot'},
+        getChat:chat_id===11?target:{type:'channel',title:'Contador Celeste',id:-10},
+        getChatAdministrators:[{status:'administrator',user:{id:22}},{status:'creator',user:{id:11,is_bot:false}}]};
+      return {ok:true,json:async()=>({ok:true,result:data[method]})};
+    };
+    const action=privateAlert('simulado','fallo',mock);
+    if(target.id===11){await action;assert.deepEqual(sent,[11]);}
+    else{await assert.rejects(action,/Destino privado/);assert.deepEqual(sent,[]);}
+  }
+});

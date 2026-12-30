@@ -30,7 +30,7 @@ export function notice(state, midnight) {
   };
 }
 
-export async function send(token, message, request = fetch) {
+async function connect(token, request) {
   const api = async (method, data) => {
     try {
       const response = await request('https://api.telegram.org/bot' + token + '/' + method, {
@@ -46,6 +46,23 @@ export async function send(token, message, request = fetch) {
   if (bot.username !== 'ContadorCelesteBot') throw Error('El token corresponde a otro bot.');
   const channel = await api('getChat', {chat_id:'@ContadorCeleste'});
   if (channel.type !== 'channel' || channel.title !== 'Contador Celeste') throw Error('Canal inesperado.');
+  return {bot,channel,api};
+}
+
+export async function privateAlert(token, text, request = fetch) {
+  const {channel,api} = await connect(token, request);
+  const admins = await api('getChatAdministrators', {chat_id:channel.id});
+  const owner = admins.find(a => a.status === 'creator' && a.user.is_bot === false)?.user.id;
+  if (!Number.isSafeInteger(owner) || owner <= 0) throw Error('No se pudo identificar al propietario.');
+  const chat = await api('getChat', {chat_id:owner});
+  if (chat.type !== 'private' || chat.id !== owner) throw Error('Destino privado no verificado.');
+  if (text) await api('sendMessage', {
+    chat_id:owner, text, link_preview_options:{is_disabled:true}
+  });
+}
+
+export async function send(token, message, request = fetch) {
+  const {bot,channel,api} = await connect(token, request);
   const member = await api('getChatMember', {chat_id:channel.id, user_id:bot.id});
   if (member.status !== 'administrator' || member.can_post_messages !== true) {
     throw Error('El bot necesita permiso para publicar en Contador Celeste.');

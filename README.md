@@ -64,6 +64,12 @@ node verificar.mjs
 
 El flujo usa el secreto de Actions `TELEGRAM_BOT_TOKEN` y conserva las fechas de envío en el estado publicado en Pages. Si Telegram acepta un mensaje y falla el despliegue posterior, revisa el canal antes de repetir la ejecución. Para probar la lógica sin enviar mensajes, ejecuta `node --test telegram.test.mjs`.
 
+### Alertas privadas
+
+El bot avisa de fallos de verificación, publicación o envío y de la recuperación posterior por chat privado al creador del canal. Este debe iniciar antes una conversación con [el bot](https://t.me/ContadorCelesteBot). Si no puede verificar el destino privado, el envío se cancela. El canal solo recibe el conteo y el aviso de cierre.
+
+Si Actions no arranca o Telegram está caído, este mecanismo no puede avisar por sí solo.
+
 ## Fuentes y créditos
 
 Proyecto independiente de un hincha, sin afiliación oficial con el Club Bolívar ni la FIFA.

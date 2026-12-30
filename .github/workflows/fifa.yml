@@ -63,6 +63,8 @@ jobs:
       telegram: ${{ steps.telegram.outcome }}
   publicar:
     needs: verificar
+    outputs:
+      deploy: ${{ steps.deploy.outcome }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -79,3 +81,24 @@ jobs:
       - name: Avisar si falló Telegram
         if: needs.verificar.outputs.telegram == 'failure'
         run: exit 1
+  avisos_privados:
+    needs: [verificar, publicar]
+    if: always() && !cancelled() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verificar chat privado y avisar al propietario
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          VERIFY: ${{ needs.verificar.result }}
+          FIFA: ${{ needs.verificar.outputs.result }}
+          PUBLIC: ${{ needs.verificar.outputs.telegram }}
+          DEPLOY: ${{ needs.publicar.outputs.deploy }}
+          PUBLISH: ${{ needs.publicar.result }}
+        run: node alertas.mjs
