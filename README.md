@@ -76,8 +76,9 @@ Proyecto independiente de un hincha, sin afiliación oficial con el Club Bolíva
 
 - **Datos** · [Lista de prohibiciones de registro de la FIFA](https://knowledge.fifa.com/registration-bans).
 - **Escudo** · Identifica al [Club Bolívar](https://clubbolivar.com/). El proyecto no concede permisos de reutilización sobre el escudo.
+- **Logos de WhatsApp y Telegram** · [Simple Icons v14](https://github.com/simple-icons/simple-icons/tree/14.0.0/icons).
 - **Tipografía** · Anton, de The Anton Project Authors, distribuida bajo la [SIL Open Font License 1.1](docs/OFL.txt).
 
 ---
 
-Hecho en La Paz por [@diegonais](https://github.com/diegonais). 🩵
+Hecho en La Paz por [@diegonais](https://github.com/diegonais).

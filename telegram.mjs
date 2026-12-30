@@ -13,10 +13,10 @@ export function notice(state, midnight) {
     return {
       key: 'final', value: first,
       text: [
-        '🩵 Bolívar ya no figura en la lista de la FIFA',
+        'Bolívar ya no figura en la lista de la FIFA',
         'Dos consultas confirmaron la ausencia del registro del 18/11/2026. El contador se detuvo en ' + elapsed(first) + ' días.',
         'Primera ausencia observada el ' + first.split('-').reverse().join('/') + ' (Bolivia). La fecha oficial del levantamiento puede ser distinta.',
-        'Consultar la lista → https://knowledge.fifa.com/registration-bans'
+        'Consultar la lista en https://knowledge.fifa.com/registration-bans'
       ].join('\n\n')
     };
   }
@@ -24,7 +24,7 @@ export function notice(state, midnight) {
       state.record?.start_of_registration_ban !== '2026-11-18' || elapsed(day) < 1) return;
   return {
     key: 'daily', value: day,
-    text: '🩵 Un día más, Academia.\n\nBolívar lleva ' + elapsed(day) +
+    text: 'Un día más, Academia.\n\nBolívar lleva ' + elapsed(day) +
       (elapsed(day) === 1 ? ' día' : ' días') +
       ' sin poder habilitar jugadores. La sanción sigue en la lista de la FIFA.\n\n' + site
   };

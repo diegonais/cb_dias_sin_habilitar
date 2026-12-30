@@ -13,7 +13,7 @@ if (!problems.length && env.PUBLISH !== 'success') problems.push('flujo de publi
 const run = 'https://github.com/' + env.GITHUB_REPOSITORY + '/actions/runs/' + env.GITHUB_RUN_ID;
 let text;
 if (problems.length) {
-  text = '🔴 Contador Celeste · Fallo en ' + problems.join(', ') + '.';
+  text = 'Contador Celeste · Fallo en ' + problems.join(', ') + '.';
 } else {
   const response = await fetch(env.GITHUB_API_URL + '/repos/' + env.GITHUB_REPOSITORY +
     '/actions/workflows/fifa.yml/runs?branch=main&status=completed&per_page=5', {
@@ -21,7 +21,7 @@ if (problems.length) {
   });
   if (!response.ok) throw Error('No se pudo consultar el historial de Actions.');
   const previous = (await response.json()).workflow_runs.find(r => String(r.id) !== env.GITHUB_RUN_ID);
-  if (previous?.conclusion === 'failure') text = '🟢 Contador Celeste · La verificación y la publicación vuelven a funcionar.';
+  if (previous?.conclusion === 'failure') text = 'Contador Celeste · La verificación y la publicación vuelven a funcionar.';
 }
 await privateAlert(token, text && text + '\n' + run);
 console.log(text ? 'Aviso privado entregado.' : 'Chat privado verificado. Sin incidencias.');
