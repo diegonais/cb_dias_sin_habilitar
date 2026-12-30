@@ -15,10 +15,9 @@ try {
  const checked=new Date().toISOString();
  const missing=active?null:old.missing||checked;
  const ended=!!missing && Date.parse(checked)-Date.parse(missing)>=5*3600000;
- writeFileSync(path,JSON.stringify({checked,missing,ended,error:false,record:record??null},null,2)+'\n');
+ writeFileSync(path,JSON.stringify({checked,missing,ended,error:false,record:record??null,telegram:old.telegram},null,2)+'\n');
 } catch(e){
  console.error(e.message);
  writeFileSync(path,JSON.stringify({...old,error:true},null,2)+'\n');
  process.exitCode=1;
 }
-

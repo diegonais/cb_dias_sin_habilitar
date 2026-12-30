@@ -68,3 +68,4 @@ header strong span{color:#006093}
 footer{flex-wrap:wrap}
 footer small{flex-basis:100%;font:400 12px/1.5 Arial,sans-serif;text-wrap:pretty}
 @media(max-width:380px){header strong{font-size:19px}}
+@media(max-width:1050px){footer div{width:100%}}

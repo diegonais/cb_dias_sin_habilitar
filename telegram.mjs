@@ -1,0 +1,56 @@
+const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/La_Paz' });
+const localDay = instant => date.format(new Date(instant));
+const elapsed = day => (Date.parse(day) - Date.parse('2026-11-18')) / 86400000;
+const site = 'https://diegonais.github.io/cb_dias_sin_habilitar/';
+
+export function notice(state, midnight) {
+  if (state.error || !Number.isFinite(Date.parse(state.checked))) return;
+  const day = localDay(state.checked);
+  if (state.ended) {
+    if (state.record || !state.missing || state.telegram?.final ||
+        !(Date.parse(state.checked) - Date.parse(state.missing) >= 5 * 3600000)) return;
+    const first = localDay(state.missing);
+    return {
+      key: 'final', value: first,
+      text: [
+        '🩵 Bolívar ya no figura en la lista de la FIFA',
+        'Dos consultas confirmaron la ausencia del registro del 18/11/2026. El contador se detuvo en ' + elapsed(first) + ' días.',
+        'Primera ausencia observada el ' + first.split('-').reverse().join('/') + ' (Bolivia). La fecha oficial del levantamiento puede ser distinta.',
+        'Consultar la lista → https://knowledge.fifa.com/registration-bans'
+      ].join('\n\n')
+    };
+  }
+  if (!midnight || state.missing || state.telegram?.daily === day ||
+      state.record?.start_of_registration_ban !== '2026-11-18' || elapsed(day) < 1) return;
+  return {
+    key: 'daily', value: day,
+    text: '🩵 Un día más, Academia.\n\nBolívar lleva ' + elapsed(day) +
+      (elapsed(day) === 1 ? ' día' : ' días') +
+      ' sin poder habilitar jugadores. La sanción sigue en la lista de la FIFA.\n\n' + site
+  };
+}
+
+export async function send(token, message, request = fetch) {
+  const api = async (method, data) => {
+    try {
+      const response = await request('https://api.telegram.org/bot' + token + '/' + method, {
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+      });
+      const body = await response.json();
+      if (response.ok && body.ok) return body.result;
+    } catch { /* Evitar exponer la URL con el token en los registros. */ }
+    throw Error('Telegram no confirmó ' + method + '. Revisa el secreto y los permisos del bot.');
+  };
+  const bot = await api('getMe', {});
+  if (bot.username !== 'ContadorCelesteBot') throw Error('El token corresponde a otro bot.');
+  const channel = await api('getChat', {chat_id:'@ContadorCeleste'});
+  if (channel.type !== 'channel' || channel.title !== 'Contador Celeste') throw Error('Canal inesperado.');
+  const member = await api('getChatMember', {chat_id:channel.id, user_id:bot.id});
+  if (member.status !== 'administrator' || member.can_post_messages !== true) {
+    throw Error('El bot necesita permiso para publicar en Contador Celeste.');
+  }
+  if (message) await api('sendMessage', {
+    chat_id: channel.id, text: message.text, link_preview_options: {is_disabled:true}
+  });
+}
