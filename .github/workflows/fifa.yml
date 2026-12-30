@@ -18,6 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Recuperar el último estado
+        run: |
+          git fetch --depth=1 origin refs/heads/estado-fifa
+          git worktree add --detach estado FETCH_HEAD
+          cp estado/docs/estado.json docs/estado.json
       - id: fifa
         continue-on-error: true
         run: node verificar.mjs
@@ -25,10 +30,12 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cp docs/estado.json estado/docs/estado.json
+          cd estado
           git add docs/estado.json
           if ! git diff --cached --quiet; then
             git commit -m "Actualizar estado de la FIFA"
-            git push origin HEAD:main
+            git push origin HEAD:refs/heads/estado-fifa
           fi
       - uses: actions/upload-pages-artifact@v3
         with:
