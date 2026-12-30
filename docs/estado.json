@@ -1,6 +1,15 @@
 {
-  "checked": "2026-12-30T02:14:31.259Z",
+  "checked": "2026-12-30T02:34:02.167Z",
   "missing": null,
   "ended": false,
-  "error": false
+  "error": false,
+  "record": {
+    "club_in": "BOLIVAR",
+    "club_ln": "BOLIVAR",
+    "association": "Bolivia",
+    "confederation": "CONMEBOL",
+    "applicable_to": "Male",
+    "start_of_registration_ban": "2026-11-18",
+    "number_of_registration_periods": "Until lifted"
+  }
 }

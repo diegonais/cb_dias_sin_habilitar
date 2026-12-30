@@ -1,78 +1,38 @@
 <!doctype html>
-<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Club Bolívar · Días sin habilitaciones</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#092448;background:linear-gradient(#99d9ff,#effaff 72%);font-family:Arial,sans-serif;min-height:100svh;display:flex;flex-direction:column;position:relative;isolation:isolate}
-header,footer{display:flex;align-items:center;justify-content:space-between;padding:24px 5vw;font-size:14px;font-weight:bold}
-header span,a{display:flex;align-items:center;gap:10px}header span{font-size:18px;letter-spacing:-.5px}a{color:inherit;text-decoration:none;border:1px solid #17396055;border-radius:30px;padding:11px 17px}a:hover{background:white}
-main{text-align:center;margin:auto;padding:44px 12px 120px}
-h1{font-size:clamp(24px,4vw,46px);letter-spacing:-.05em;margin:0 0 28px}
-#score{display:flex;justify-content:center;gap:clamp(6px,1vw,14px)}
-b{display:grid;place-items:center;background:linear-gradient(#163b65,#102d53 49.5%,#041731 49.5% 50.5%,#0a2346 50.5%,#102e54);color:white;border-radius:.09em;box-shadow:0 5px #041832,0 13px 22px #13396336;font:bold min(23vw,24vh,220px)/1.2 Arial;width:.91em;position:relative}
-b:after{content:'';position:absolute;width:100%;height:2px;background:#02112c88;top:calc(50% - 1px)}
-h2{font-size:clamp(25px,4vw,48px);letter-spacing:-.045em;margin:32px auto 18px;max-width:20em;text-wrap:balance}
-p{margin:0;font-size:clamp(15px,2vw,19px);color:#264b6d}
-#city{position:absolute;bottom:0;width:100%;height:clamp(180px,32vh,390px);z-index:-1}
-footer{color:white;font-size:13px;font-weight:400;gap:8px}
-@media(max-width:620px){header span{font-size:15px;gap:5px}a{font-size:12px;padding:10px}footer{flex-direction:column;font-size:12px}main{padding-bottom:95px}}
-</style>
-<header><span><svg width="36" height="42" viewBox="0 0 36 42" aria-hidden="true"><path fill="#08264a" d="M1 2h34v21Q33 34 18 41 3 34 1 23Z"/><path fill="#75ceff" d="M4 5h28v17Q31 31 18 37 5 31 4 22Z"/><text x="18" y="27" text-anchor="middle" fill="#08264a" font-size="24">B</text></svg>Club Bolívar</span>
-<a href="https://knowledge.fifa.com/registration-bans" target="_blank" rel="noopener">Consultar en FIFA <span aria-hidden="true">↗</span></a></header>
-<main><h1>Bolívar lleva</h1><div id="score" aria-live="polite"></div>
-<h2><span id="unit">días</span> sin poder habilitar jugadores</h2>
-<p>Desde el 18 de noviembre de 2026</p></main>
-<svg id="city" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
-<path fill="#a1d4ef" d="M0 5L121 74 184 56 330 147 435 126 647 214 897 154 996 162 1154 76 1205 90 1318 13 1352 31 1380 21 1440 61V320H0Z"/>
-<path fill="#f2fbff" d="M1154 76l-73 40 65-19 16 11 9-16 34-2zM1205 90l113-77 34 18 28-10 60 40v25l-61-47-9 22-50-29-30 41 6-25zM0 5v29l33 9-8-12 65 25z"/>
-<path fill="#5ba6d5" d="M0 64L145 118 203 108 355 187 525 205 681 245 965 190 1065 198 1257 121 1335 125 1440 80V320H0Z"/>
-<g id="houses"></g></svg>
-<footer><span>La Paz, Bolivia · <time></time></span><span id="status">Consultando la última verificación…</span></footer>
-<script>
-const start=Date.UTC(2026,10,18);
-const zone={timeZone:'America/La_Paz'};
-const calendar=new Intl.DateTimeFormat('sv-SE',zone);
-const clock=new Intl.DateTimeFormat('es-BO',{...zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-function days(now){return Math.max(0,(Date.parse(calendar.format(now)+'T00:00:00Z')-start)/86400000)}
-function update(){
- const now=new Date(),n=days(state.ended?new Date(state.missing):now),score=document.querySelector('#score');
- document.querySelector('time').textContent=clock.format(now);
- if(score.dataset.value==String(n))return;
- score.dataset.value=n;score.setAttribute('aria-label',String(n));
- score.innerHTML=String(n).padStart(2,'0').split('').map(x=>'<b aria-hidden="true">'+x+'</b>').join('');
- score.style.fontSize='1em';
- for(const digit of score.children)digit.style.maxWidth=(85/score.children.length)+'vw';
- if(n>=1000)for(const digit of score.children)digit.style.fontSize='min('+75/score.children.length+'vw,20vh)';
- document.querySelector('#unit').textContent=n===1?'día':'días';
-}
-let state={};
-const stamp=new Intl.DateTimeFormat('es-BO',{...zone,dateStyle:'short',timeStyle:'short'});
-async function refresh(){
- try{
-  const r=await fetch('./estado.json',{cache:'no-store'});
-  if(!r.ok)throw Error();
-  const data=await r.json();
-  if(!Number.isFinite(Date.parse(data.checked)))throw Error();
-  state=data;
- }catch{state.error=true}
- const date=state.checked?stamp.format(new Date(state.checked)):'';
- const stale=state.error||Date.now()-Date.parse(state.checked)>9*3600000;
- const label=state.ended?'Ya no figura en la lista':state.missing?'Ausencia pendiente de confirmar':'Sanción en la lista';
- document.querySelector('#status').textContent=date?(stale?'Sin actualizar · ':'')+label+' · '+date:'No se pudo verificar la lista';
- document.querySelector('h1').textContent=state.ended?'Bolívar estuvo':'Bolívar lleva';
- document.querySelector('main p').textContent=state.ended?'Del 18/11/2026 a la primera ausencia registrada el '+stamp.format(new Date(state.missing)):'Desde el 18 de noviembre de 2026';
- update();
-}
-refresh();setInterval(refresh,300000);
-update();setInterval(update,1000);
-let seed=24,random=()=> (seed=seed*16807%2147483647)/2147483647;
-let skyline='';
-for(const [i,color] of ['#397fac','#225482','#102f56','#092448'].entries()){
- for(let x=0;x<1440;){
- const w=9+Math.floor(random()*24),y=Math.floor(215+i*22-(1-Math.sin(Math.PI*x/1440))*(111-i*26)-random()*24);
- skyline+='<rect fill="'+color+'" x="'+x+'" y="'+y+'" width="'+(w+1)+'" height="220"/>';
- if(i<3)for(let j=4;j<w-2;j+=6)for(let k=5;k<30;k+=7)if(random()>.55)skyline+='<rect x="'+(x+j)+'" y="'+(y+k)+'" width="3" height="3" fill="#b6e7ff" opacity=".55"/>';
- x+=w;
- }}
-document.querySelector('#houses').innerHTML=skyline;
-</script></html>
-
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contador Celeste · Bolívar</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="portada.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><strong>Contador <span>Celeste</span></strong><div>La Paz, Bolivia <time>--:--:--</time></div></header>
+<main>
+<img src="bolivar.png" alt="Escudo de Bolívar">
+<article>
+<h1><span id="lead">Bolívar lleva</span>
+<span class="total"><span id="score">–</span> <span id="unit">días</span></span>
+sin poder habilitar<br>jugadores</h1>
+<p id="start">Desde el 18 de noviembre de 2026</p>
+</article>
+</main>
+<footer><div>Última consulta a la FIFA <time id="checked">…</time></div><span id="status"></span><button id="open" aria-haspopup="dialog">Ver registro FIFA +</button>
+  <small>Proyecto independiente realizado por un hincha. Sin afiliación oficial con el Club Bolívar ni la FIFA. Información obtenida de fuentes públicas.</small>
+</footer>
+<dialog aria-labelledby="title">
+  <div class="ticket">
+  <form method="dialog"><button aria-label="Cerrar registro">×</button></form>
+  <div class="mast"><img src="bolivar.png" alt=""><div>REGISTRO FIFA<h2 id="title">Club Bolívar</h2></div></div>
+  <div id="summary"></div>
+  <dl></dl>
+  <div id="asof"></div>
+  </div>
+  <div class="stub">
+  <a id="copy" href="https://knowledge.fifa.com/registration-bans" target="_blank" rel="noopener">Copiar BOLIVAR y abrir FIFA ↗</a>
+  <div id="hint" role="status">Pega BOLIVAR en el campo de nombre internacional y pulsa Buscar.</div>
+  </div>
+</dialog>
+</body></html>

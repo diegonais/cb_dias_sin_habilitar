@@ -9,14 +9,16 @@ try {
  if(!Array.isArray(list)||list.length<500||!list.some(x=>x.association==='Bolivia')||
  !list.every(x=>typeof x.club_in==='string' && x.association && x.applicable_to && x.start_of_registration_ban)) throw Error('Lista incompleta');
  const matches=list.filter(x=>x.association==='Bolivia' && x.applicable_to==='Male' && [x.club_in,x.club_ln||''].some(n=>normalize(n)==='BOLIVAR'));
- const active=matches.some(x=>x.start_of_registration_ban==='2026-11-18');
+ const record=matches.find(x=>x.start_of_registration_ban==='2026-11-18');
+ const active=Boolean(record);
  if(!active && matches.length) throw Error('Otra fecha para Bolívar. Revisar manualmente.');
  const checked=new Date().toISOString();
  const missing=active?null:old.missing||checked;
  const ended=!!missing && Date.parse(checked)-Date.parse(missing)>=5*3600000;
- writeFileSync(path,JSON.stringify({checked,missing,ended,error:false},null,2)+'\n');
+ writeFileSync(path,JSON.stringify({checked,missing,ended,error:false,record:record??null},null,2)+'\n');
 } catch(e){
  console.error(e.message);
  writeFileSync(path,JSON.stringify({...old,error:true},null,2)+'\n');
  process.exitCode=1;
 }
+
