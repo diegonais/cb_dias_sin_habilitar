@@ -60,7 +60,7 @@ node verificar.mjs
 
 ## Avisos en Telegram
 
-[Contador Celeste](https://t.me/ContadorCeleste) recibe el conteo en la consulta de medianoche de La Paz si el registro sigue presente. Con una ausencia pendiente o un error se omite el aviso diario. La ausencia confirmada genera un aviso de cierre en cualquiera de las cuatro consultas. La hora efectiva depende de GitHub Actions.
+[Contador Celeste](https://t.me/ContadorCeleste) recibe el conteo en la primera consulta válida del día en La Paz si el registro sigue presente. Si la tarea de medianoche se retrasa o falla, la siguiente ejecución (programada, manual o por cambios en main) recupera el aviso pendiente. Con una ausencia pendiente o un error se omite el aviso diario. La ausencia confirmada genera un aviso de cierre en cualquiera de las cuatro consultas. La hora efectiva depende de GitHub Actions.
 
 El flujo usa el secreto de Actions `TELEGRAM_BOT_TOKEN` y conserva las fechas de envío en el estado publicado en Pages. Si Telegram acepta un mensaje y falla el despliegue posterior, revisa el canal antes de repetir la ejecución. Para probar la lógica sin enviar mensajes, ejecuta `node --test telegram.test.mjs`.
 

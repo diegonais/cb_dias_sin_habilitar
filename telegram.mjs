@@ -3,7 +3,7 @@ const localDay = instant => date.format(new Date(instant));
 const elapsed = day => (Date.parse(day) - Date.parse('2026-11-18')) / 86400000;
 const site = 'https://diegonais.github.io/cb_dias_sin_habilitar/';
 
-export function notice(state, midnight) {
+export function notice(state) {
   if (state.error || !Number.isFinite(Date.parse(state.checked))) return;
   const day = localDay(state.checked);
   if (state.ended) {
@@ -20,7 +20,7 @@ export function notice(state, midnight) {
       ].join('\n\n')
     };
   }
-  if (!midnight || state.missing || state.telegram?.daily === day ||
+  if (state.missing || state.telegram?.daily >= day ||
       state.record?.start_of_registration_ban !== '2026-11-18' || elapsed(day) < 1) return;
   return {
     key: 'daily', value: day,

@@ -5,7 +5,7 @@ const path = 'docs/estado.json';
 const state = JSON.parse(readFileSync(path));
 const token = process.env.TELEGRAM_BOT_TOKEN;
 if (!token) throw Error('Falta TELEGRAM_BOT_TOKEN en Actions.');
-const message = notice(state, process.env.MIDNIGHT === 'true');
+const message = notice(state);
 await send(token, message);
 if (message) {
   state.telegram = {...state.telegram, [message.key]:message.value};
