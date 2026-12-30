@@ -10,33 +10,41 @@ jobs:
   verificar:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Recuperar el último estado
+      - name: Recuperar y validar el último estado de Pages
         run: |
-          git fetch --depth=1 origin refs/heads/estado-fifa
-          git worktree add --detach estado FETCH_HEAD
-          cp estado/docs/estado.json docs/estado.json
+          curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 25 \
+            "https://diegonais.github.io/cb_dias_sin_habilitar/estado.json?run=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            -o "$RUNNER_TEMP/estado.json"
+          node --input-type=module <<'JS'
+          import {readFileSync, copyFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const path = process.env.RUNNER_TEMP + '/estado.json';
+          const data = JSON.parse(readFileSync(path));
+          const checked = Date.parse(data.checked);
+          assert(Number.isFinite(checked) && checked <= Date.now() + 60000);
+          assert.equal(typeof data.ended, 'boolean');
+          assert.equal(typeof data.error, 'boolean');
+          if (data.missing === null) {
+            assert(!data.ended && data.record?.association === 'Bolivia');
+            assert.equal(data.record.start_of_registration_ban, '2026-11-18');
+          } else {
+            assert(Date.parse(data.missing) <= checked && data.record === null);
+          }
+          copyFileSync(path, 'docs/estado.json');
+          console.log('Estado recuperado:', data.checked);
+          JS
       - id: fifa
         continue-on-error: true
         run: node verificar.mjs
-      - name: Guardar estado
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          cp docs/estado.json estado/docs/estado.json
-          cd estado
-          git add docs/estado.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Actualizar estado de la FIFA"
-            git push origin HEAD:refs/heads/estado-fifa
-          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
