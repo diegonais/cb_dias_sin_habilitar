@@ -11,6 +11,54 @@ function update(){
  document.querySelector('#unit').textContent=n===1?'día':'días';
 }
 let state={};
+const demo=['localhost','127.0.0.1'].includes(location.hostname) &&
+ new URLSearchParams(location.search).get('vista')==='cierre';
+const demoTime=Date.now();
+const shares=[...document.querySelectorAll('.social a')].map(a=>[a,a.href]);
+const shortDate=new Intl.DateTimeFormat('es-BO',{...zone,day:'numeric',month:'short',year:'numeric'});
+function showClosing(){
+ const closed=state.ended===true;
+ const changed=document.body.classList.contains('closed')!==closed;
+ document.body.classList.toggle('closed',closed);
+ document.querySelector('#active').hidden=closed;
+ document.querySelector('#closing').hidden=!closed;
+ document.querySelector('#open').textContent=closed?'Ver resumen FIFA':'Ver registro FIFA';
+ if(!closed){
+  if(changed)for(const [link,url] of shares)link.href=url;
+  return;
+ }
+ const first=new Date(state.missing);
+ const n=days(first);
+ const count=n+(n===1?' día':' días');
+ document.querySelector('#duration').textContent='Después de '+count;
+ document.querySelector('#period').textContent='18 nov 2026 — '+shortDate.format(first)+' · Primera ausencia detectada';
+ const message='La sanción de Bolívar ya no figura en la lista de la FIFA. El contador se detuvo en '+count+'.';
+ for(const [link,url] of shares){
+  const target=new URL(url);
+  if(!demo && target.searchParams.has('text')){
+   target.searchParams.set('text',message+(target.hostname==='wa.me'?'\nhttps://diegonais.github.io/cb_dias_sin_habilitar/':''));
+   link.href=target.href;
+  }
+ }
+ if(changed&&!state.error&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const layer=document.createElement('div');
+  layer.className='confetti';
+  layer.setAttribute('aria-hidden','true');
+  document.body.append(layer);
+  for(let i=0;i<95;i++){
+   const piece=document.createElement('i');
+   piece.style.left=Math.random()*100+'%';
+   layer.append(piece);
+   const drift=Math.random()*180-90;
+   piece.animate([
+    {transform:'translateY(0) rotate(0)',opacity:1},
+    {transform:'translate('+drift+'px,45vh) rotateX(450deg) rotate(240deg)',opacity:1,offset:.55},
+    {transform:'translate('+drift*.5+'px,110vh) rotateX(900deg) rotate(500deg)',opacity:0}
+   ],{duration:2200+Math.random()*1400,delay:Math.random()*700});
+  }
+  setTimeout(()=>layer.remove(),4500);
+ }
+}
 const stamp=new Intl.DateTimeFormat('es-BO',{...zone,dateStyle:'short',timeStyle:'short'});
 async function refresh(){
  try{
@@ -18,6 +66,13 @@ async function refresh(){
   if(!r.ok)throw Error();
   const data=await r.json();
   if(!Number.isFinite(Date.parse(data.checked)))throw Error();
+  if(demo){
+   const now=new Date(demoTime);
+   Object.assign(data,{ended:true,missing:new Date(now-6*3600000).toISOString(),record:null,checked:now.toISOString(),error:false});
+   document.body.classList.add('demo');
+  }
+  if(data.ended && (!data.missing || data.record || !Number.isFinite(Date.parse(data.missing)) ||
+     Date.parse(data.checked)-Date.parse(data.missing)<5*3600000))throw Error();
   state=data;
  }catch{state.error=true}
  const date=state.checked?stamp.format(new Date(state.checked)):'';
@@ -25,8 +80,7 @@ async function refresh(){
  const label=state.ended?'Ya no figura en la lista':state.missing?'Ausencia pendiente de confirmar':'Sanción en la lista';
  document.querySelector('#status').textContent=date?(stale?'Sin actualizar · ':'')+label:'Sin verificar';
  document.querySelector('#checked').textContent=date||'No disponible';
- document.querySelector('#lead').textContent=state.ended?'Bolívar estuvo':'Bolívar lleva';
- document.querySelector('#start').textContent=state.ended?'Del 18/11/2026 a la primera ausencia registrada el '+stamp.format(new Date(state.missing)):'Desde el 18 de noviembre de 2026';
+ showClosing();
  if(modal.open)renderRecord();
  update();
 }
@@ -42,6 +96,16 @@ function renderRecord(){
  list.replaceChildren();
  document.querySelector('#summary').textContent=r?((state.error||Date.now()-Date.parse(state.checked)>9*3600000)?'Prohibición de registro · Sin actualizar':'Prohibición de registro'):document.querySelector('#status').textContent;
  document.querySelector('#asof').textContent='Última consulta · '+document.querySelector('#checked').textContent+' · La Paz';
+ if(state.ended){
+  for(const [key,value] of [['Inicio','18/11/2026'],['Primera ausencia',stamp.format(new Date(state.missing))],['Conteo final',days(new Date(state.missing))+' días']]){
+   const term=document.createElement('dt'),detail=document.createElement('dd');
+   term.textContent=key;
+   detail.textContent=value;
+   list.append(term,detail);
+  }
+  document.querySelector('#asof').textContent+='. La primera ausencia observada puede diferir de la fecha oficial del levantamiento.';
+  return;
+ }
  if(!r)return;
  for(const [label,value] of [
   ['Asociación',r.association],['Confederación',r.confederation],
@@ -68,4 +132,3 @@ document.querySelector('#copy').onclick=async()=>{
   hint.textContent='No se pudo copiar. Escribe BOLIVAR en el buscador de la FIFA.';
  }
 };
-
