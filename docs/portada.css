@@ -69,3 +69,5 @@ footer{flex-wrap:wrap}
 footer small{flex-basis:100%;font:400 12px/1.5 Arial,sans-serif;text-wrap:pretty}
 @media(max-width:380px){header strong{font-size:19px}}
 @media(max-width:1050px){footer div{width:100%}}
+.whatsapp{display:inline-block;margin-top:20px;background:#052f4c;color:white;text-decoration:none;padding:12px 18px;font-size:17px;transform:skew(-5deg)}
+.whatsapp:hover,.whatsapp:focus-visible{background:#006093}
