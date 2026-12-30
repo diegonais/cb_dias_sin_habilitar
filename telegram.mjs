@@ -32,15 +32,23 @@ export function notice(state, midnight) {
 
 async function connect(token, request) {
   const api = async (method, data) => {
-    try {
-      const response = await request('https://api.telegram.org/bot' + token + '/' + method, {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
-        headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
-      });
-      const body = await response.json();
-      if (response.ok && body.ok) return body.result;
-    } catch { /* Evitar exponer la URL con el token en los registros. */ }
-    throw Error('Telegram no confirmó ' + method + '. Revisa el secreto y los permisos del bot.');
+    // Reintentar solo lecturas. Repetir sendMessage podría duplicar un aviso.
+    const attempts = method === 'sendMessage' ? 1 : 4;
+    let status;
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      if (attempt) await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** attempt));
+      try {
+        const response = await request('https://api.telegram.org/bot' + token + '/' + method, {
+          method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
+          headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+        });
+        status = response.status;
+        const body = await response.json();
+        if (response.ok && body.ok) return body.result;
+        if ([401,403].includes(status)) break;
+      } catch { /* Evitar exponer la URL con el token en los registros. */ }
+    }
+    throw Error('Telegram no confirmó ' + method + ' (' + (status || 'red') + '). Revisa el secreto y los permisos del bot.');
   };
   const bot = await api('getMe', {});
   if (bot.username !== 'ContadorCelesteBot') throw Error('El token corresponde a otro bot.');

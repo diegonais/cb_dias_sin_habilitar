@@ -30,7 +30,7 @@ test('Valida bot y canal antes de enviar y no publica durante la prueba de conex
   assert.deepEqual(calls,['getMe','getChat','getChatMember']);
   await send('simulado',notice(active,true),mock);
   assert.equal(calls.at(-1),'sendMessage');
-  await assert.rejects(send('simulado',undefined,async()=>{throw Error('simulado')}),e=>!e.message.includes('simulado'));
+  await assert.rejects(send('simulado',undefined,async()=>({status:401,ok:false,json:async()=>({description:'simulado'})})),e=>!e.message.includes('simulado'));
 });
 
 test('No envía si el bot carece del permiso para publicar',async()=>{
@@ -57,4 +57,18 @@ test('Las alertas solo llegan al chat privado del propietario',async()=>{
     if(target.id===11){await action;assert.deepEqual(sent,[11]);}
     else{await assert.rejects(action,/Destino privado/);assert.deepEqual(sent,[]);}
   }
+});
+
+test('Un fallo transitorio de consulta no duplica el envío',async()=>{
+  let lookups=0,posts=0;
+  const mock=async url=>{
+    const method=url.split('/').pop();
+    if(method==='getChat' && ++lookups===1) throw Error('red');
+    if(method==='sendMessage'){posts++;throw Error('red');}
+    const data={getMe:{username:'ContadorCelesteBot',id:1},getChat:{type:'channel',title:'Contador Celeste',id:-10},getChatMember:{status:'administrator',can_post_messages:true}};
+    return {ok:true,json:async()=>({ok:true,result:data[method]})};
+  };
+  await assert.rejects(send('simulado',notice(active,true),mock),/sendMessage/);
+  assert.equal(lookups,2);
+  assert.equal(posts,1);
 });
