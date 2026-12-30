@@ -19,7 +19,24 @@ El reloj de arriba muestra la hora en Bolivia. Al pie aparece la fecha de la úl
 | Ya no figura en la lista | Dos consultas válidas separadas por al menos cinco horas confirmaron la ausencia. El contador se detiene en la primera ausencia observada. |
 | Sin actualizar | Hubo un error o pasaron más de nueve horas desde la última consulta válida. Conviene revisar la fuente oficial. |
 
-La primera ausencia indica cuándo dejamos de ver el registro. La fecha oficial del levantamiento puede ser distinta.
+### Cuando termina el conteo
+
+Tras confirmar la ausencia del registro, la portada cambia a **«¡Se acabó la espera!»**. Muestra el total de días y las fechas de inicio y primera ausencia. El confeti aparece al entrar, salvo que tengas activada la opción de reducir el movimiento.
+
+Pulsa **Ver resumen FIFA** para consultar el historial. La primera ausencia indica cuándo dejamos de ver el registro. **La fecha oficial del levantamiento puede ser distinta.** Si el registro original reaparece, la portada vuelve al conteo activo.
+
+## Compartir y recibir avisos
+
+Los cuatro accesos se agrupan debajo del contador. A partir de 1320 px de ancho se muestran en una fila y en pantallas más pequeñas se distribuyen en dos columnas.
+
+| Acceso | Qué hace |
+| --- | --- |
+| WhatsApp | Abre un mensaje editable con el enlace al contador. |
+| Telegram | Abre el [canal de avisos](https://t.me/ContadorCeleste) para suscribirte. |
+| X | Abre el editor de publicaciones con un texto y el enlace. |
+| Facebook | Abre el diálogo para compartir la página. |
+
+Cuando termina el conteo, los textos de WhatsApp y X incluyen el total de días. Tú decides si los envías. La [imagen de vista previa](docs/compartir.png) es la misma para WhatsApp, Facebook y X. No incluye una cifra fija para evitar que quede desactualizada si la red guarda la imagen.
 
 ## Cómo se actualiza
 
@@ -32,7 +49,8 @@ flowchart TD
     B -->|Sí| D{¿La lista de la FIFA es válida?}
     D -->|Sí| E[Actualizar el registro de Bolívar]
     D -->|No| F[Conservar los datos y marcar el error]
-    E --> G[Publicar en GitHub Pages]
+    E --> H[Enviar aviso al canal si corresponde]
+    H --> G[Publicar en GitHub Pages]
     F --> G
 ```
 
@@ -58,9 +76,19 @@ Para consultar la FIFA y actualizar tu copia, abre otra terminal en la raíz del
 node verificar.mjs
 ```
 
+### Probar la vista de cierre
+
+Con el servidor local en marcha, abre la [simulación de cierre](http://127.0.0.1:4173/?vista=cierre). Verás **Simulación local** en el encabezado. La página toma como ejemplo una primera ausencia seis horas antes de abrirla.
+
+1. Comprueba que el total de días coincida con el de **Ver resumen FIFA**.
+2. Recarga para repetir el confeti o activa la opción de reducir el movimiento para probar la vista sin animación.
+3. Vuelve a la [portada habitual](http://127.0.0.1:4173/) para salir de la simulación.
+
+La simulación solo funciona en `localhost` y `127.0.0.1`. No modifica `docs/estado.json`, no envía avisos a Telegram y mantiene los mensajes habituales de WhatsApp y X para evitar compartir un cierre ficticio.
+
 ## Avisos en Telegram
 
-[Contador Celeste](https://t.me/ContadorCeleste) recibe el conteo en la primera consulta válida del día en La Paz si el registro sigue presente. Si la tarea de medianoche se retrasa o falla, la siguiente ejecución (programada, manual o por cambios en main) recupera el aviso pendiente. Con una ausencia pendiente o un error se omite el aviso diario. La ausencia confirmada genera un aviso de cierre en cualquiera de las cuatro consultas. La hora efectiva depende de GitHub Actions.
+[Contador Celeste](https://t.me/ContadorCeleste) recibe el conteo en la primera consulta válida del día en La Paz si el registro sigue presente. Si la tarea de medianoche se retrasa o falla, la siguiente ejecución (programada, manual o por cambios en `main`) recupera el aviso pendiente. Con una ausencia pendiente o un error se omite el aviso diario. La ausencia confirmada genera un aviso de cierre en la ejecución que confirma el cambio. La hora efectiva depende de GitHub Actions.
 
 El flujo usa el secreto de Actions `TELEGRAM_BOT_TOKEN` y conserva las fechas de envío en el estado publicado en Pages. Si Telegram acepta un mensaje y falla el despliegue posterior, revisa el canal antes de repetir la ejecución. Para probar la lógica sin enviar mensajes, ejecuta `node --test telegram.test.mjs`.
 
@@ -76,7 +104,7 @@ Proyecto independiente de un hincha, sin afiliación oficial con el Club Bolíva
 
 - **Datos** · [Lista de prohibiciones de registro de la FIFA](https://knowledge.fifa.com/registration-bans).
 - **Escudo** · Identifica al [Club Bolívar](https://clubbolivar.com/). El proyecto no concede permisos de reutilización sobre el escudo.
-- **Logos de WhatsApp y Telegram** · [Simple Icons v14](https://github.com/simple-icons/simple-icons/tree/14.0.0/icons).
+- **Logos de WhatsApp, Telegram, X y Facebook** · [Simple Icons v14](https://github.com/simple-icons/simple-icons/tree/14.0.0/icons).
 - **Tipografía** · Anton, de The Anton Project Authors, distribuida bajo la [SIL Open Font License 1.1](docs/OFL.txt).
 
 ---

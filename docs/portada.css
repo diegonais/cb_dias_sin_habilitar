@@ -125,3 +125,17 @@ footer small{flex-basis:100%;font:400 12px/1.5 Arial,sans-serif;text-wrap:pretty
  .closed header div{font-size:11px}
  .closed main{padding:34px 0}
 }
+
+/* Centrar el contenido en la columna que queda frente al escudo. */
+@media(min-width:681px){
+ main article{width:48vw;text-align:center}
+ main .total,main p,#closing h1,.social{margin-inline:auto}
+ .social{width:min(410px,100%)}
+ .social a{justify-content:center;text-align:left;padding-inline:8px}
+ .social svg{width:25px;height:25px}
+ main>img{transform:translateX(-3vw);width:min(33vw,55vh)}
+}
+@media(min-width:1320px){
+ .social{grid-template-columns:repeat(4,1fr);width:min(46vw,760px)}
+ .social a{gap:8px;font-size:12px}
+}
