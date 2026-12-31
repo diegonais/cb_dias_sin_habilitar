@@ -84,7 +84,7 @@ async function refresh(){
  if(modal.open)renderRecord();
  update();
 }
-refresh();setInterval(refresh,300000);
+refresh().then(()=>document.querySelector("#image-open").disabled=false);setInterval(refresh,300000);
 update();setInterval(update,1000);
 
 const modal=document.querySelector('dialog');
@@ -130,5 +130,81 @@ document.querySelector('#copy').onclick=async()=>{
   hint.textContent='Nombre copiado. '+instructions;
  }catch{
   hint.textContent='No se pudo copiar. Escribe BOLIVAR en el buscador de la FIFA.';
+ }
+};
+
+
+const preview=document.querySelector('#image-dialog');
+const canvas=preview.querySelector('canvas');
+const actions=preview.querySelector('.image-actions');
+const feedback=preview.querySelector('[role=status]');
+const download=actions.querySelector('a');
+let png;
+
+function drawCard(now,badge){
+ const ctx=canvas.getContext('2d');
+ const final=state.ended;
+ const n=days(final?new Date(state.missing):now);
+ const count=n+(n===1?' DÍA':' DÍAS');
+ const date=new Intl.DateTimeFormat('es-BO',{...zone,dateStyle:'long'}).format(now);
+ const navy='#052f4c',blue='#006093';
+ function label(text,x,y,size,width,color=navy){
+  ctx.fillStyle=color;
+  ctx.font=size+'px Anton, Impact, sans-serif';
+  ctx.fillText(text,x,y,width);
+ }
+ ctx.fillStyle='#faf9f2';
+ ctx.fillRect(0,0,1200,900);
+ ctx.fillStyle='#60d9f8';
+ ctx.fill(new Path2D('M955 0H1200V900H600Z'));
+ ctx.fillStyle=navy;
+ ctx.fillRect(55,112,1090,4);
+ ctx.fillRect(55,785,1090,4);
+ label('CONTADOR CELESTE',55,82,42,450);
+ label(demo?'SIMULACIÓN':'LA PAZ / BOLIVIA',865,82,36,280);
+ label(final?'CONTEO FINAL':'BOLÍVAR LLEVA',55,255,108,680);
+ label(count,48,538,246,690,blue);
+ label(final?'LA SANCIÓN DE BOLÍVAR':'SIN PODER HABILITAR',55,650,83,635);
+ label(final?'YA NO FIGURA EN LA LISTA FIFA':'JUGADORES',55,748,83,620);
+ const scale=Math.min(370/badge.naturalWidth,500/badge.naturalHeight);
+ const w=badge.naturalWidth*scale,h=badge.naturalHeight*scale;
+ ctx.drawImage(badge,946-w/2,442-h/2,w,h);
+ label(date.toUpperCase(),55,855,42,480);
+ label('diegonais.github.io/cb_dias_sin_habilitar/',590,855,32,555);
+ canvas.setAttribute('aria-label',(final?'Conteo final de Bolívar: ':'Bolívar lleva ')+count+' sin poder habilitar jugadores. '+date);
+}
+
+document.querySelector('#image-open').onclick=async()=>{
+ preview.showModal();
+ feedback.textContent='Generando imagen…';
+ const badge=document.querySelector('main > img');
+ try{
+  await Promise.all([badge.decode(),document.fonts.load('42px Anton')]);
+  if(!preview.open)return;
+  const now=new Date();
+  drawCard(now,badge);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!preview.open)return; if(!blob)throw Error();
+  png=blob;
+  download.href=URL.createObjectURL(blob);
+  download.download='contador-celeste-'+calendar.format(now)+'.png';
+  canvas.hidden=actions.hidden=false;
+  feedback.textContent='Copiá la imagen y pegala en el comentario, o descargala para adjuntarla como foto.';
+ }catch{
+  feedback.textContent='No se pudo generar la imagen. Recargá la página e intentá de nuevo.';
+ }
+};
+preview.onclose=()=>{
+ URL.revokeObjectURL(download.href);
+ download.removeAttribute('href');
+ canvas.hidden=actions.hidden=true;
+ png=null;
+};
+actions.querySelector('button').onclick=async()=>{
+ try{
+  await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+  feedback.textContent='Imagen copiada. Pegala en el comentario de Facebook.';
+ }catch{
+  feedback.textContent='El navegador no permitió copiar. Descargá el PNG y adjuntalo como foto.';
  }
 };
