@@ -40,7 +40,9 @@ Cuando termina el conteo, los textos de WhatsApp y X incluyen el total de días.
 
 ## Cómo se actualiza
 
-[GitHub Actions](.github/workflows/fifa.yml) programa cuatro consultas diarias a las **00:00, 06:00, 12:00 y 18:00** de Bolivia (UTC−4). También ejecuta el flujo al subir cambios a `main` o cuando alguien lo inicia manualmente.
+cron-job.org solicita la ejecución de [GitHub Actions](.github/workflows/fifa.yml) a las **00:00, 06:00, 12:00 y 18:00** de Bolivia (America/La_Paz) mediante workflow_dispatch con origen `cron-job.org` en main. GitHub programa un respaldo a las **00:30, 06:30, 12:30 y 18:30**. Ambos omiten el turno si Pages ya registra una consulta válida en ese bloque de seis horas y no quedan avisos públicos pendientes. Las ejecuciones manuales con origen manual y los cambios en main fuerzan la consulta.
+
+Para renovar el acceso, genera un token limitado a este repositorio con Actions de lectura y escritura, actualiza el encabezado Authorization de la tarea y prueba la conexión antes de revocar el anterior.
 
 ```mermaid
 flowchart TD
