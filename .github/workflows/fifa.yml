@@ -7,6 +7,12 @@ on:
     - cron: '0 4 * * *'
     - cron: '0 10,16,22 * * *'
   workflow_dispatch:
+    inputs:
+      origen:
+        description: Origen de la solicitud
+        default: manual
+        type: choice
+        options: [manual, cron-job.org]
 concurrency: bolivar-pages
 jobs:
   verificar:
@@ -21,13 +27,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Recuperar y validar el último estado de Pages
+      - id: estado
+        name: Recuperar y validar el último estado de Pages
         run: |
           curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 25 \
             "https://diegonais.github.io/cb_dias_sin_habilitar/estado.json?run=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             -o "$RUNNER_TEMP/estado.json"
           node --input-type=module <<'JS'
-          import {readFileSync, copyFileSync} from 'node:fs';
+          import {covered} from './turno.mjs';
+          import {readFileSync, copyFileSync, appendFileSync} from 'node:fs';
           import assert from 'node:assert/strict';
           const path = process.env.RUNNER_TEMP + '/estado.json';
           const data = JSON.parse(readFileSync(path));
@@ -41,10 +49,16 @@ jobs:
           } else {
             assert(Date.parse(data.missing) <= checked && data.record === null);
           }
+          const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH));
+          if ((process.env.GITHUB_EVENT_NAME === 'schedule' || event.inputs?.origen === 'cron-job.org') && covered(data)) {
+            appendFileSync(process.env.GITHUB_OUTPUT, 'skip=true\n');
+            console.log('Turno cubierto sin avisos pendientes');
+          }
           copyFileSync(path, 'docs/estado.json');
           console.log('Estado recuperado:', data.checked);
           JS
       - id: fifa
+        if: steps.estado.outputs.skip != 'true'
         continue-on-error: true
         run: node verificar.mjs
       - name: Verificar Telegram y enviar avisos pendientes
@@ -55,13 +69,16 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: node notificar.mjs
       - uses: actions/upload-pages-artifact@v3
+        if: steps.estado.outputs.skip != 'true'
         with:
           path: docs
     outputs:
+      skip: ${{ steps.estado.outputs.skip }}
       result: ${{ steps.fifa.outcome }}
       telegram: ${{ steps.telegram.outcome }}
   publicar:
     needs: verificar
+    if: needs.verificar.outputs.skip != 'true'
     outputs:
       deploy: ${{ steps.deploy.outcome }}
     runs-on: ubuntu-latest
@@ -82,7 +99,7 @@ jobs:
         run: exit 1
   avisos_privados:
     needs: [verificar, publicar]
-    if: always() && !cancelled() && github.ref == 'refs/heads/main'
+    if: always() && needs.verificar.outputs.skip != 'true' && !cancelled() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
