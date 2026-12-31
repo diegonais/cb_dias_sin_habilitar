@@ -27,7 +27,7 @@ Pulsa **Ver resumen FIFA** para consultar el historial. La primera ausencia indi
 
 ## Compartir y recibir avisos
 
-Los cuatro accesos se agrupan debajo del contador. A partir de 1320 px de ancho se muestran en una fila y en pantallas más pequeñas se distribuyen en dos columnas.
+Debajo de la fecha, el panel destaca **Generar imagen**. Los iconos de WhatsApp, Facebook y X permiten compartir el enlace. **Avisos en Telegram** abre el canal de suscripción por separado.
 
 | Acceso | Qué hace |
 | --- | --- |
@@ -36,7 +36,16 @@ Los cuatro accesos se agrupan debajo del contador. A partir de 1320 px de ancho 
 | X | Abre el editor de publicaciones con un texto y el enlace. |
 | Facebook | Abre el diálogo para compartir la página. |
 
-Cuando termina el conteo, los textos de WhatsApp y X incluyen el total de días. Tú decides si los envías. La [imagen de vista previa](docs/compartir.png) es la misma para WhatsApp, Facebook y X. No incluye una cifra fija para evitar que quede desactualizada si la red guarda la imagen.
+Cuando termina el conteo, los textos de WhatsApp y X incluyen el total de días. Tú decides si los envías. Al compartir el enlace, la [imagen de vista previa](docs/compartir.png) es la misma para WhatsApp, Facebook y X. No incluye una cifra fija para evitar que quede desactualizada si la red guarda la imagen.
+
+### Cómo compartir una imagen del contador
+
+Pulsa **Generar imagen** para ver una tarjeta PNG de 1200 × 900 píxeles con el escudo, la dirección del sitio y la fecha de creación en La Paz. El navegador calcula los días al abrir la vista previa. Si el conteo terminó, la tarjeta conserva el total final. La prueba local de cierre lleva la marca **SIMULACIÓN**.
+
+- **Copiar imagen** guarda el PNG en el portapapeles para pegarlo en un comentario que admita imágenes.
+- **Descargar PNG** guarda el archivo con la fecha en el nombre. Si el navegador bloquea la copia o la red social no permite pegar imágenes, adjunta el archivo como foto.
+
+La tarjeta refleja el momento en que se generó. Para obtener una nueva después de medianoche, cierra la vista previa y vuelve a abrirla.
 
 ## Cómo se actualiza
 
@@ -87,6 +96,12 @@ Con el servidor local en marcha, abre la [simulación de cierre](http://127.0.0.
 3. Vuelve a la [portada habitual](http://127.0.0.1:4173/) para salir de la simulación.
 
 La simulación solo funciona en `localhost` y `127.0.0.1`. No modifica `docs/estado.json`, no envía avisos a Telegram y mantiene los mensajes habituales de WhatsApp y X para evitar compartir un cierre ficticio.
+
+### Cómo evitar estilos o scripts desactualizados
+
+Al modificar `docs/portada.css` o `docs/app.js`, cambia el valor de `?v=` en la referencia correspondiente de [docs/index.html](docs/index.html) y publica ambos cambios juntos. La versión se actualiza manualmente. La nueva URL evita que el navegador reutilice una copia anterior con el HTML nuevo.
+
+Después del despliegue, abre la [portada pública](https://diegonais.github.io/cb_dias_sin_habilitar/) y comprueba el panel y la vista previa en escritorio y móvil. Si difieren de la versión local, revisa en la pestaña Red del navegador qué versiones de CSS y JavaScript se cargaron.
 
 ## Avisos en Telegram
 
